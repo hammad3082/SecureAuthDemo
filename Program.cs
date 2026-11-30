@@ -77,7 +77,7 @@ app.UseMiddleware<AuditLogMiddleware>();
 app.UseAuthentication();
 app.UseAuthorization();
 
-app.MapGet("/health", () => Results.Ok(new { status = "Healthy", time = DateTime.UtcNow }));
+app.MapGet("/health", () => Results.Ok(new { status = "Healthy... .", time = DateTime.UtcNow }));
 app.MapHub<OnlineUserHub>("api/hubs/online-users");
 
 app.MapControllers();
