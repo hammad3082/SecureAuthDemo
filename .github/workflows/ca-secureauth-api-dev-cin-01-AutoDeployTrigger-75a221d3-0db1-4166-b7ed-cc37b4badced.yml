@@ -1,0 +1,49 @@
+name: Trigger auto deployment for ca-secureauth-api-dev-cin-01
+
+# When this action will be executed
+on:
+  # Automatically trigger it when detected changes in repo
+  push:
+    branches: 
+      [ azure_container_app_release ]
+    paths:
+    - '**'
+    - '.github/workflows/ca-secureauth-api-dev-cin-01-AutoDeployTrigger-75a221d3-0db1-4166-b7ed-cc37b4badced.yml'
+
+  # Allow manual trigger 
+  workflow_dispatch:      
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    permissions: 
+      id-token: write #This is required for requesting the OIDC JWT Token
+      contents: read #Required when GH token is used to authenticate with private repo
+
+    steps:
+      - name: Checkout to the branch
+        uses: actions/checkout@v2
+
+      - name: Azure Login
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.CASECUREAUTHAPIDEVCIN01_AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.CASECUREAUTHAPIDEVCIN01_AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.CASECUREAUTHAPIDEVCIN01_AZURE_SUBSCRIPTION_ID }}
+
+      - name: Build and push container image to registry
+        uses: azure/container-apps-deploy-action@v2
+        with:
+          appSourcePath: ${{ github.workspace }}
+          _dockerfilePathKey_: _dockerfilePath_
+          _targetLabelKey_: _targetLabel_
+          registryUrl: crhubdevcin01.azurecr.io
+          registryUsername: ${{ secrets.CASECUREAUTHAPIDEVCIN01_REGISTRY_USERNAME }}
+          registryPassword: ${{ secrets.CASECUREAUTHAPIDEVCIN01_REGISTRY_PASSWORD }}
+          containerAppName: ca-secureauth-api-dev-cin-01
+          resourceGroup: rg-secureauth-dev-cin-01
+          imageToBuild: crhubdevcin01.azurecr.io/ca-secureauth-api-dev-cin-01:${{ github.sha }}
+          _buildArgumentsKey_: |
+            _buildArgumentsValues_
+
+
